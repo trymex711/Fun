@@ -10,6 +10,8 @@ async function bootstrap() {
   app.use(helmet());
   app.enableCors();
 
+  app.setGlobalPrefix('api');
+
   // Validation
   app.useGlobalPipes(new ValidationPipe({
     whitelist: true,

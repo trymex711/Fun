@@ -14,13 +14,19 @@ export class BotService implements OnModuleInit {
     }
   }
 
-  onModuleInit() {
+  async onModuleInit() {
     if (!this.bot) {
       this.logger.warn('TELEGRAM_BOT_TOKEN not provided, bot disabled');
       return;
     }
 
     this.setupHandlers();
+
+    if (process.env.VERCEL) {
+      this.logger.log('Running on Vercel, skipping bot.launch()');
+      return;
+    }
+
     this.bot.launch().catch((err) => {
       this.logger.error('Failed to launch bot', err);
     });
@@ -69,6 +75,11 @@ export class BotService implements OnModuleInit {
     this.bot.help((ctx) => {
       ctx.reply('Available commands:\n/start - Start the bot\n/link <email> - Link your website account\n/status - Check last order status');
     });
+  }
+
+  async handleUpdate(update: any) {
+    if (!this.bot) return;
+    await this.bot.handleUpdate(update);
   }
 
   async sendNotification(telegramId: string, message: string) {
